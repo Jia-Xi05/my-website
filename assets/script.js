@@ -278,6 +278,8 @@
       summary: drawer.querySelector('[data-drawer-summary]'),
       period: drawer.querySelector('[data-drawer-period]'),
       org: drawer.querySelector('[data-drawer-org]'),
+      grant: drawer.querySelector('[data-drawer-grant]'),
+      grantLabel: drawer.querySelector('[data-drawer-grant-label]'),
       tech: drawer.querySelector('[data-drawer-tech]')
     };
 
@@ -288,7 +290,9 @@
       var status = card.querySelector('.proj-status');
       var title = card.querySelector('.proj-title');
       var summary = card.querySelector('.proj-summary');
-      var metaChips = card.querySelectorAll('.proj-meta-chip');
+      var period = card.querySelector('[data-meta="period"]');
+      var org = card.querySelector('[data-meta="org"]');
+      var grant = card.querySelector('[data-meta="grant"]');
       var techTags = card.querySelectorAll('.tech-tag');
 
       if (fields.tag) fields.tag.textContent = tag ? tag.textContent : '';
@@ -298,13 +302,18 @@
       }
       if (fields.title) fields.title.textContent = title ? title.textContent : '';
       if (fields.summary) fields.summary.textContent = summary ? summary.textContent : '';
-      if (fields.period) fields.period.textContent = metaChips[0] ? metaChips[0].textContent.trim() : '';
-      if (fields.org) fields.org.textContent = metaChips[1] ? metaChips[1].textContent.trim() : '';
+      if (fields.period) fields.period.textContent = period ? period.textContent.trim() : '';
+      if (fields.org) fields.org.textContent = org ? org.textContent.trim() : '';
+      if (fields.grant) fields.grant.textContent = grant ? grant.textContent.trim() : '';
+      if (fields.grantLabel && grant) {
+        var grantRow = grant.closest('.proj-meta-row');
+        var grantLabel = grantRow ? grantRow.querySelector('.proj-meta-label') : null;
+        fields.grantLabel.textContent = grantLabel ? grantLabel.textContent : 'Grant No.';
+      }
       if (fields.tech) {
         fields.tech.innerHTML = '';
         techTags.forEach(function (tagEl) {
-          var clone = tagEl.cloneNode(true);
-          fields.tech.appendChild(clone);
+          fields.tech.appendChild(tagEl.cloneNode(true));
         });
       }
     }
@@ -373,6 +382,29 @@
 
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     overlay.addEventListener('click', closeDrawer);
+  })();
+
+  /* ================= Projects: cards show only leading keywords =================
+     The full list stays in the card DOM (the drawer reads it); extras are
+     hidden on the card and summarised by a "+N" chip. */
+  (function initCardTagTrim() {
+    var CARD_MAX_TAGS = 3;
+    var groups = document.querySelectorAll('.proj-card .proj-tech-tags');
+
+    groups.forEach(function (group) {
+      var tags = group.querySelectorAll('.tech-tag');
+      if (tags.length <= CARD_MAX_TAGS) return;
+
+      for (var i = CARD_MAX_TAGS; i < tags.length; i++) {
+        tags[i].classList.add('is-extra-tag');
+      }
+
+      var more = document.createElement('span');
+      more.className = 'pill tech-tag-more';
+      more.textContent = '+' + (tags.length - CARD_MAX_TAGS);
+      more.setAttribute('title', 'See "View details" for the full list');
+      group.appendChild(more);
+    });
   })();
 
   /* ================= Stats: count-up on reveal ================= */
