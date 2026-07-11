@@ -834,10 +834,9 @@ a { color: inherit; }
   overflow: hidden;
 }
 
-.accordion-panel .course-grid {
+.accordion-panel .course-ledger {
   margin: 0;
-  padding: 4px 24px 22px;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  padding: 2px 24px 24px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -857,45 +856,156 @@ a { color: inherit; }
   .accordion-credits {
     display: none;
   }
-  .accordion-panel .course-grid {
-    padding: 4px 18px 18px;
+  .accordion-panel .course-ledger {
+    padding: 2px 14px 18px;
   }
 }
 
-.course-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 20px;
+/* ===== Coursework ledger (transcript-style rows) ===== */
+.course-ledger {
+  list-style: none;
+  counter-reset: course;
   font-family: 'EB Garamond', 'Noto Serif TC', serif;
 }
 
-@media (max-width: 520px) {
-  .course-grid { grid-template-columns: 1fr; }
-}
-
-.course-card {
+.course-row {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px 10px;
-  padding: 14px 18px;
-  background: #ffffff;
-  border: 1px solid #eef1f4;
-  border-radius: 10px;
-  min-width: 0;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 12px 11px 14px;
+  border-left: 2px solid transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.course-name {
-  font-size: 15px;
-  min-width: 0;
+.course-row + .course-row {
+  border-top: 1px solid #f1ede2;
 }
 
-.course-badge {
-  letter-spacing: 0.02em;
-  padding: 5px 11px;
+.course-row::before {
+  counter-increment: course;
+  content: counter(course, decimal-leading-zero);
   flex-shrink: 0;
+  width: 26px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #a09877;
+}
+
+.course-row-name {
+  min-width: 0;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.course-row-leader {
+  flex: 1;
+  min-width: 28px;
+  border-bottom: 1px dotted #d8d2c2;
+  transform: translateY(-5px);
+}
+
+.course-row-status {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8a8474;
+}
+
+.course-row-status::before {
+  content: '\2713';
+  font-weight: 700;
+  color: #4a8a7a;
+}
+
+.course-row-status.is-progress {
+  color: #92660f;
+}
+
+.course-row-status.is-progress::before {
+  content: '\25CB';
+}
+
+.course-row:hover {
+  background: #faf9f5;
+}
+
+/* Domain accent: index numbers and hover rail take the track colour */
+[data-domain="Systems"] .course-row::before { color: #5b7a94; }
+[data-domain="Software"] .course-row::before { color: #8a7a4e; }
+[data-domain="AI"] .course-row::before { color: #6b5b8a; }
+[data-domain="Security"] .course-row::before { color: #8a5b5b; }
+
+[data-domain="Systems"] .course-row:hover { border-left-color: #5b7a94; }
+[data-domain="Software"] .course-row:hover { border-left-color: #8a7a4e; }
+[data-domain="AI"] .course-row:hover { border-left-color: #6b5b8a; }
+[data-domain="Security"] .course-row:hover { border-left-color: #8a5b5b; }
+
+/* Rows drop in one after another as the panel opens */
+@keyframes course-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.accordion-item.is-open .course-row {
+  animation: course-row-in 0.4s ease backwards;
+}
+
+.accordion-item.is-open .course-row:nth-child(1) { animation-delay: 0.08s; }
+.accordion-item.is-open .course-row:nth-child(2) { animation-delay: 0.12s; }
+.accordion-item.is-open .course-row:nth-child(3) { animation-delay: 0.16s; }
+.accordion-item.is-open .course-row:nth-child(4) { animation-delay: 0.2s; }
+.accordion-item.is-open .course-row:nth-child(5) { animation-delay: 0.24s; }
+.accordion-item.is-open .course-row:nth-child(6) { animation-delay: 0.28s; }
+.accordion-item.is-open .course-row:nth-child(7) { animation-delay: 0.32s; }
+.accordion-item.is-open .course-row:nth-child(8) { animation-delay: 0.36s; }
+.accordion-item.is-open .course-row:nth-child(9) { animation-delay: 0.4s; }
+.accordion-item.is-open .course-row:nth-child(10) { animation-delay: 0.44s; }
+.accordion-item.is-open .course-row:nth-child(11) { animation-delay: 0.48s; }
+.accordion-item.is-open .course-row:nth-child(12) { animation-delay: 0.52s; }
+.accordion-item.is-open .course-row:nth-child(n+13) { animation-delay: 0.56s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-item.is-open .course-row {
+    animation: none;
+  }
+  .course-row {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .course-row-name {
+    font-size: 17.5px;
+  }
+  .course-row-status {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 560px) {
+  .course-row-leader {
+    display: none;
+  }
+  .course-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .course-row-name {
+    flex: 1;
+  }
 }
 
 /* ===== Projects view ===== */
@@ -1108,13 +1218,84 @@ a { color: inherit; }
   transform: translateY(-2px);
 }
 
-.about-skills-heading {
-  margin-top: 54px;
+/* ===== About: research statement panel ===== */
+.research-statement {
+  position: relative;
+  overflow: hidden;
+  margin-top: 64px;
+  padding: 48px 54px 42px;
+  background: #171613;
+  background-image: radial-gradient(ellipse 420px 260px at 8% 0%, rgba(140, 130, 100, 0.22), transparent 70%);
+  border: 1px solid #35322b;
+  border-radius: 14px;
+  color: #e8e5df;
+  box-shadow: 0 12px 28px rgba(28, 28, 26, 0.11);
 }
 
-.about-skills-tags {
-  margin-top: 22px;
-  gap: 10px;
+.research-statement::after {
+  content: '';
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  right: -110px;
+  bottom: -150px;
+  border: 1px solid #35322b;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.research-statement .overview-label {
+  color: #a49d8b;
+}
+
+.research-statement-text {
+  margin: 18px 0 0;
+  max-width: 900px;
+  font-family: var(--font-serif);
+  font-size: 33px;
+  line-height: 1.55;
+}
+
+.research-statement-text em {
+  font-style: italic;
+  color: #d9c48a;
+}
+
+.research-statement-foot {
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid #35322b;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a49d8b;
+}
+
+.research-statement-sep {
+  color: #56523f;
+}
+
+@media (max-width: 700px) {
+  .research-statement {
+    margin-top: 44px;
+    padding: 32px 26px 30px;
+  }
+
+  .research-statement-text {
+    font-size: 24px;
+  }
+
+  .research-statement-foot {
+    margin-top: 26px;
+    padding-top: 20px;
+    gap: 10px;
+  }
 }
 
 .proj-detail-btn {
@@ -2344,11 +2525,6 @@ body {
 .proj-status,
 .focus-label,
 .pill,
-.course-badge {
-  font-size: 17px;
-  font-weight: 600;
-}
-
 .project-map-heading {
   margin-top: 54px;
 }
@@ -2401,7 +2577,6 @@ body {
   color: #6b6659;
 }
 
-.course-name,
 .contact-name,
 .cert-name {
   font-size: 22px;
@@ -3154,14 +3329,12 @@ button:focus-visible,
    ============================================================ */
 
 /* -- #1 Non-clickable cards: quiet border acknowledgement only -- */
-.course-card,
 .project-map-card,
 .award-profile-card,
 .award-card {
   transition: border-color 0.3s ease;
 }
 
-.course-card:hover,
 .project-map-card:hover,
 .award-profile-card:hover,
 .award-card:hover {
@@ -3212,51 +3385,12 @@ button:focus-visible,
   animation: icon-draw 0.6s ease;
 }
 
-/* -- #6 Skills tags are real filter links: underline sweep, not a color flip -- */
-.skill-link {
-  border: none;
-  cursor: pointer;
-  position: relative;
-}
-
-.skill-link::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 5px;
-  height: 2px;
-  background: #33475a;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.25s ease;
-}
-
-.skill-link:hover::after,
-.skill-link:focus-visible::after {
-  transform: scaleX(1);
-}
-
-.skill-link:hover {
-  color: #33475a;
-}
-
 /* Downgrade the generic tech-tag hover so non-clickable tags stop
-   looking like buttons; skill-link above carries the clickable styling. */
+   looking like buttons. */
 .tech-tag:hover {
   background: #e8e4d8;
   color: #33475a;
   transform: translateY(-2px);
-}
-
-/* -- #7 Awards: badge stamps itself on hover -- */
-@keyframes badge-stamp {
-  0% { transform: scale(1.28) rotate(-5deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
-.award-card:hover .award-badge {
-  animation: badge-stamp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* -- #8 Home focus cards: corner circle breathes open -- */
@@ -3273,8 +3407,6 @@ button:focus-visible,
   .proj-points li::before,
   .proj-card-icon,
   .focus-card::after,
-  .skill-link::after,
-  .course-card,
   .project-map-card,
   .award-profile-card,
   .award-card {
@@ -3283,8 +3415,7 @@ button:focus-visible,
   .contact-card:hover .contact-icon rect,
   .contact-card:hover .contact-icon path,
   .contact-card:hover .contact-icon line,
-  .contact-card:hover .contact-icon circle:not([stroke="none"]),
-  .award-card:hover .award-badge {
+  .contact-card:hover .contact-icon circle:not([stroke="none"]) {
     animation: none;
   }
   .proj-card:hover .proj-card-icon,
@@ -3300,26 +3431,25 @@ button:focus-visible,
    ============================================================ */
 
 .timeline-row {
-  align-items: flex-start;
+  align-items: baseline;
   flex-wrap: nowrap;
 }
 
-.timeline-date {
-  padding-top: 4px;
-}
-
+/* Badge and headline share the first line; the context note wraps
+   to a full-width second line. Baseline alignment keeps the date,
+   badge, and headline on one level. */
 .timeline-body {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
 }
 
 .timeline-body .timeline-text {
   flex: none;
-  line-height: 1.45;
+  line-height: 1.4;
   transition: color 0.25s ease;
 }
 
@@ -3328,9 +3458,10 @@ button:focus-visible,
 }
 
 .timeline-sub {
+  flex-basis: 100%;
   font-family: var(--font-sans);
   font-size: 15.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #8a8474;
   transition: color 0.25s ease;
 }
@@ -3340,11 +3471,11 @@ button:focus-visible,
 }
 
 .timeline-item {
-  padding-bottom: 30px;
+  padding-bottom: 24px;
 }
 
 .timeline-item:last-child {
-  padding-bottom: 26px;
+  padding-bottom: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3450,5 +3581,78 @@ button:focus-visible,
   .recognition-metric:hover strong,
   .recognition-main:hover .recognition-number {
     transform: none;
+  }
+}
+
+/* ============================================================
+   Revision v9 — section dividers: a timeline-dot motif that
+   pops in, then hairlines unfold from the centre outwards,
+   fading at both ends. Marks every major section boundary.
+   ============================================================ */
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(560px, 82%);
+  margin: 44px auto;
+}
+
+/* Opt out of the generic data-reveal fade; children animate instead */
+.section-divider[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.section-divider-line {
+  flex: 1;
+  height: 1px;
+  transform: scaleX(0);
+  transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.22s;
+}
+
+.section-divider-line:first-child {
+  background: linear-gradient(to left, #ccc4b0, rgba(204, 196, 176, 0));
+  transform-origin: right center;
+}
+
+.section-divider-line:last-child {
+  background: linear-gradient(to right, #ccc4b0, rgba(204, 196, 176, 0));
+  transform-origin: left center;
+}
+
+.section-divider-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1a1712;
+  border: 2px solid #f2efe9;
+  outline: 1px solid #1a1712;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.section-divider.is-visible .section-divider-dot {
+  transform: scale(1);
+}
+
+.section-divider.is-visible .section-divider-line {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-divider-line,
+  .section-divider-dot {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .section-divider {
+    margin: 32px auto;
   }
 }

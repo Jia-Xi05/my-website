@@ -470,24 +470,4 @@
     bars.forEach(function (bar) { observer.observe(bar); });
   })();
 
-  /* ================= Skills tags -> project filter shortcuts ================= */
-  (function initSkillLinks() {
-    var links = document.querySelectorAll('[data-goto-filter]');
-    if (!links.length) return;
-
-    links.forEach(function (el) {
-      el.addEventListener('click', function () {
-        var filter = el.getAttribute('data-goto-filter');
-        if (window.location.hash === '#projects') {
-          goTo('projects');
-        } else {
-          window.location.hash = 'projects';
-        }
-        window.setTimeout(function () {
-          var btn = document.querySelector('.proj-filter-btn[data-filter="' + filter + '"]');
-          if (btn) btn.click();
-        }, 60);
-      });
-    });
-  })();
 })();
